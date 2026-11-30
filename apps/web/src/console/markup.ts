@@ -86,7 +86,7 @@ export function consoleMarkup(mode: 'lite' | 'full'): string {
         <${level} id="c-response-title" class="sr-only" ${t('c.response')}></${level}>
         <div class="request-line">
           <span class="verb" id="c-method">GET</span>
-          <code id="c-request-url" tabindex="0" ${label('c.request')}></code>
+          <code id="c-request-url" role="group" tabindex="0" ${label('c.request')}></code>
           <button type="button" class="copy-btn copy-btn-icon" data-copy="#c-request-full" ${label('c.copyUrl')}>${icon('copy', 'size-4')}</button>
           ${full ? `<button type="button" id="c-share" class="copy-btn copy-btn-icon" ${label('c.share')}>${icon('share', 'size-4')}</button>` : ''}
           <span id="c-request-full" hidden></span>
