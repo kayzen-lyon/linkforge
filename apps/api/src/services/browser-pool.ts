@@ -104,6 +104,9 @@ const REQUIRED_ARGS = [
   '--disable-blink-features=AutomationControlled',
 ];
 
+/** Browser Run binding, set by the Cloudflare Workers entry point (`cloudflare/worker.ts`). */
+const browserRun = (): unknown => (globalThis as { __omnillinkBrowserRun?: unknown }).__omnillinkBrowserRun;
+
 /** Time granted to close a context before the answer is sent anyway. */
 const CLEANUP_GRACE_MS = 2000;
 /** Below this, waiting for a slot is pointless: the job could not run anyway. */
@@ -362,6 +365,9 @@ export class BrowserPool {
 
   /** Returns the current Chromium process, launching one if needed. */
   private async getSlot(): Promise<Slot> {
+    // Cloudflare Workers: a browser belongs to the request that opened it, so
+    // every job gets its own (the pool never shares one across requests).
+    if (browserRun() !== undefined) return this.launch();
     const current = this.slot;
     if (current !== null && !current.retiring && current.browser.isConnected()) return current;
 
@@ -375,13 +381,23 @@ export class BrowserPool {
   private async launch(): Promise<Slot> {
     let browser: Browser;
     try {
-      const proxy = await this.egress.endpoint();
-      browser = await chromium.launch({
-        ...(await resolveLaunchOptions(this.config)),
-        // The only route to the network. Chromium skips proxies for loopback
-        // unless told otherwise: `<-loopback>` removes that implicit bypass.
-        proxy: { ...proxy, bypass: '<-loopback>' },
-      });
+      const binding = browserRun();
+      if (binding !== undefined) {
+        // Cloudflare Browser Run: Chromium runs on Cloudflare's network, outside any
+        // private network; every request of the page is still checked by the guard.
+        const { launch } = (await import('playwright-core')) as unknown as {
+          launch: (endpoint: unknown, options?: unknown) => Promise<Browser>;
+        };
+        browser = await launch(binding);
+      } else {
+        const proxy = await this.egress.endpoint();
+        browser = await chromium.launch({
+          ...(await resolveLaunchOptions(this.config)),
+          // The only route to the network. Chromium skips proxies for loopback
+          // unless told otherwise: `<-loopback>` removes that implicit bypass.
+          proxy: { ...proxy, bypass: '<-loopback>' },
+        });
+      }
     } catch (error) {
       throw AppError.browser('Could not start the headless browser', error);
     }
@@ -403,7 +419,7 @@ export class BrowserPool {
         if (!this.closed) this.logger.warn({}, 'browser disconnected, it will be relaunched');
       }
     });
-    this.slot = slot;
+    if (browserRun() === undefined) this.slot = slot;
     this.logger.info({ version: browser.version() }, 'browser launched');
     return slot;
   }

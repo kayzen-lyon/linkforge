@@ -132,6 +132,30 @@ async function readCapped(response: Response, maxBytes: number): Promise<Buffer>
   return Buffer.concat(chunks).subarray(0, maxBytes);
 }
 
+/** True on Cloudflare Workers, where node:https gives no access to the peer certificate. */
+const onWorkers = (): boolean => typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+
+/** One probe hop with fetch() (Workers): status and headers, no certificate details. */
+async function probeWithFetch(
+  url: URL,
+  userAgent: string,
+  timeoutMs: number,
+): Promise<{ status: number; headers: Record<string, string>; certificate: ProbeCertificate | null }> {
+  const response = await globalThis.fetch(url.href, {
+    method: 'GET',
+    redirect: 'manual',
+    headers: { 'user-agent': userAgent, accept: '*/*' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const headers: Record<string, string> = {};
+  response.headers.forEach((value, name) => {
+    headers[name] = value;
+  });
+  // Headers are all we need: never read the body.
+  await response.body?.cancel().catch(() => undefined);
+  return { status: response.status, headers, certificate: null };
+}
+
 export class SafeFetcher {
   private readonly agent: Agent;
   private readonly breaker: CircuitBreaker;
@@ -307,7 +331,9 @@ export class SafeFetcher {
         current = await assertSafeUrl(current, this.config.ssrf);
         const url = current;
         const startedAt = performance.now();
-        const answer = await new Promise<{
+        const answer = onWorkers()
+          ? await probeWithFetch(url, userAgent, Math.max(1, deadline - performance.now()))
+          : await new Promise<{
           status: number;
           headers: Record<string, string | string[] | undefined>;
           certificate: ProbeCertificate | null;

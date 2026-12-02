@@ -1,0 +1,19 @@
+// Omnillink API on Cloudflare Workers (see cloudflare/worker.ts).
+// Build: npm run build:cloudflare (builds the website, embeds it, then wrangler bundles the TypeScript).
+{
+  "name": "omnillink",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "browser": { "binding": "BROWSER" },
+  "alias": {
+    "fastify": "./fastify.ts",
+    "@fastify/cors": "./cors.ts",
+    "@fastify/rate-limit": "./rate-limit.ts",
+    "ioredis": "./stubs.ts",
+    "undici": "./undici.ts",
+    "@sparticuz/chromium": "./chromium-stub.ts",
+    "playwright-core": "@cloudflare/playwright"
+  },
+  "observability": { "enabled": true }
+}
