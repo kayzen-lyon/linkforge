@@ -19,7 +19,7 @@ export const DEFAULT_URL = 'https://www.kayzen-lyon.com';
 
 /** Ready-made addresses, one per kind of page. Public pages chosen for being stable. */
 export const EXAMPLES: ReadonlyArray<readonly [Key, string]> = [
-  ['ex.article', 'https://fr.wikipedia.org/wiki/Lyon'],
+  ['ex.article', 'https://fr.wikipedia.org/wiki/Cartographie'],
   ['ex.shop', 'https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html'],
   ['ex.video', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'],
   ['ex.docs', 'https://developer.mozilla.org/fr/docs/Web/HTML'],
