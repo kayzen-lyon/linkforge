@@ -162,7 +162,7 @@ const sdk: Guide = {
   title: l('SDK TypeScript et composant link-preview', 'TypeScript SDK and the link-preview element'),
   nav: l('SDK et composant', 'SDK and element'),
   description: l(
-    'Le client TypeScript d’Omnillink, l’élément `<link-preview>`, le composant React et l’action GitHub : installation, appels typés, carte d’aperçu prête à poser.',
+    'Le client TypeScript d’Omnillink, l’élément `<link-preview>`, le composant React et l’action GitHub : installation, appels typés, carte prête à poser.',
     'The Omnillink TypeScript client, the `<link-preview>` element, the React component and the GitHub Action: installation, typed calls, a drop-in preview card.',
   ),
   lead: l(

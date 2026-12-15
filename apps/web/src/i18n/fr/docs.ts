@@ -2,7 +2,7 @@
 export const docs = {
   'meta.title': 'Référence de l’API · Omnillink',
   'meta.description':
-    'Référence complète de l’API Omnillink : points d’accès, paramètres, exemples de requêtes et de réponses, erreurs, authentification, limites de débit et cache.',
+    'Référence de l’API Omnillink : points d’accès, paramètres, exemples de requêtes et de réponses, erreurs, authentification, limites de débit et cache.',
 
   'title': 'Référence de l’API',
   'lead':

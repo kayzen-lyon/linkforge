@@ -3,7 +3,7 @@ import type { playground as source } from '../fr/playground.ts';
 
 export const playground: Record<keyof typeof source, string> = {
   'meta.title': 'API playground · Omnillink',
-  'meta.description': 'Try every endpoint of the Omnillink API with no key and no sign-up: forms generated from the OpenAPI document, measured timings, code in eight languages, share links, batch processing.',
+  'meta.description': 'Try every endpoint of the Omnillink API with no key and no sign-up: forms built from OpenAPI, measured timings, code in eight languages, share links.',
   'title': 'Playground',
   'lead': 'Try every endpoint, with no key and no sign-up. The forms are generated from the OpenAPI document of this instance: a parameter added to the API shows up here at once.',
   'privacy': 'Nothing is sent before you run a request. The address you entered is then passed to the API, which reads the page.',

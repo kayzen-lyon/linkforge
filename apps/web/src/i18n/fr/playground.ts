@@ -1,7 +1,7 @@
 /** French text: playground page. */
 export const playground = {
   'meta.title': 'Bac à sable de l’API · Omnillink',
-  'meta.description': 'Essayez chaque point d’accès de l’API Omnillink sans clé ni inscription : formulaires générés depuis la spécification OpenAPI, durées mesurées, code en huit langages, lien de partage, traitement par lot.',
+  'meta.description': 'Essayez chaque point d’accès de l’API Omnillink sans clé ni inscription : formulaires OpenAPI, durées mesurées, code en huit langages.',
   'title': 'Bac à sable',
   'lead': 'Essayez chaque point d’accès, sans clé ni inscription. Les formulaires sont générés à partir de la spécification OpenAPI de cette instance : un paramètre ajouté à l’API apparaît ici aussitôt.',
   'privacy': 'Rien n’est envoyé avant que vous ne lanciez une requête. L’adresse saisie est alors transmise à l’API, qui lit la page.',
