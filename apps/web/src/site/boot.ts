@@ -5,17 +5,22 @@
  *  - A visitor who chose another language is sent to that language's URL,
  *    unless they are navigating inside the site (then the URL decides).
  *  - The theme (light unless the visitor chose dark, or chose to follow the
- *    system), the accessibility
- *    options and the dismissed banner are applied to <html>.
+ *    system) and the accessibility options are applied to <html>.
+ *  - The offer banner is hidden once the offer is over.
  *
  * It is served as a file rather than inlined so the site can run under a
  * Content-Security-Policy without 'unsafe-inline'.
  */
 import { LOCALES, STORAGE } from './config.ts';
+import { PROMO_END } from './group.ts';
+
+/** Fin de l'offre du bandeau : passé ce moment, le bandeau n'est plus affiché. */
+const PROMO_MS = Date.parse(PROMO_END);
 
 export function bootSource(): string {
   const prefixes = JSON.stringify(Object.fromEntries(LOCALES.map((locale) => [locale.code, locale.prefix])));
   return `(function(){var d=document.documentElement,m=window.matchMedia;
+if(Date.now()>${PROMO_MS})d.classList.add('no-banner');
 try{var s=localStorage,P=${prefixes},p=location.pathname,cur='${LOCALES[0].code}',bare=p;
 for(var c in P){var x=P[c];if(x&&(p===x||p.indexOf(x+'/')===0)){cur=c;bare=p.slice(x.length)||'/'}}
 var l=s.getItem('${STORAGE.lang}');
@@ -23,7 +28,6 @@ if(l&&l!==cur&&Object.prototype.hasOwnProperty.call(P,l)&&document.referrer.inde
 var t=s.getItem('${STORAGE.theme}');
 if(t==='system')t=m('(prefers-color-scheme: dark)').matches?'dark':'light';else if(t!=='dark')t='light';
 d.setAttribute('data-theme',t);
-if(s.getItem('${STORAGE.banner}')==='closed')d.classList.add('no-banner');
 var a=JSON.parse(s.getItem('${STORAGE.a11y}')||'null');
 if(a){if(a.fontSize)d.style.fontSize=['','112%','125%'][a.fontSize]||'';
 var C={highContrast:'high-contrast',legibleFont:'legible-font',oled:'oled',spacing:'wide-spacing',underline:'underline-links',motion:'reduce-motion'};

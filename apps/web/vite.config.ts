@@ -217,7 +217,9 @@ function llmsFullTxt(): string {
 // descriptions) gained French text: French runs longer than the English it replaced on French pages.
 // The landing page went from 75 to 77 with its staging (hero wall, capability stage, Lighthouse cards):
 // about 1.3 kB of styles shared by every page, and the script and markup of the cards on this page.
-const BUDGET_KB: Readonly<Record<string, number>> = { home: 77, playground: 70, docs: 58, default: 45 };
+// The KAYZEN group envelope (mega menu in the header and again in the mobile panel, in-line footer with
+// six application thumbnails) added about 4.6 kB to every page: home 77 -> 82, docs 58 -> 62, others 45 -> 47.
+const BUDGET_KB: Readonly<Record<string, number>> = { home: 82, playground: 70, docs: 62, default: 47 };
 
 function checkBudget(outDir: string): void {
   const brotli = (file: string): number => brotliCompressSync(readFileSync(file)).length;
@@ -304,7 +306,6 @@ function omnillinkSite(): Plugin {
               }))
             : [];
         resetCodeCounter();
-        const built = `<time datetime="${MODIFIED.slice(0, 10)}">${new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(MODIFIED))}</time>`;
 
         const html = `<!doctype html>
 <html lang="${lang}">
@@ -320,7 +321,7 @@ function omnillinkSite(): Plugin {
 
     ${pageBody(page, lang)}
 
-    ${footer().replace('<!--@built-->', built)}
+    ${footer(lang)}
     <script type="module" src="/src/entries/${entryOf(page)}.${lang}.ts"></script>
   </body>
 </html>

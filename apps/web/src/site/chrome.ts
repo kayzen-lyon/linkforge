@@ -9,7 +9,8 @@
  * French; the plugin localises them.
  */
 import type { common } from '../i18n/fr/common.ts';
-import { BRAND, LOCALES, PAGES, PUBLISHER, PUBLISHER_URL, REPO_URL, localeOf, pagePath, type Lang, type PageId } from './config.ts';
+import { BRAND, LOCALES, PAGES, PUBLISHER, REPO_URL, localeOf, pagePath, type Lang, type PageId } from './config.ts';
+import { APPS, COMPANY, MENU, WWW, WWW_PATH, wwwUrl, type MenuColumn, type MenuItem } from './group.ts';
 import { icon } from './icons.ts';
 
 type Key = keyof typeof common;
@@ -45,12 +46,11 @@ interface NavLink {
   readonly pages: readonly PageId[];
 }
 
+/** Liens de premier niveau, à droite du méga-menu « Omnillink ». */
 const NAV: readonly NavLink[] = [
   { href: PAGES.playground, key: 'nav.playground', pages: ['playground'] },
-  { href: '/#features', key: 'nav.features', pages: [] },
   { href: PAGES.quickstart, key: 'nav.guides', pages: ['quickstart', 'self-hosting', 'sdk', 'ai-agents', 'recipes', 'errors', 'limits', 'security', 'glossary', 'roadmap', 'changelog'] },
   { href: PAGES.docs, key: 'nav.docs', pages: ['docs'] },
-  { href: PAGES.status, key: 'nav.status', pages: ['status'] },
 ];
 
 /** One entry per language: a real link to the same page in that language. */
@@ -81,55 +81,100 @@ function langSwitcher(page: PageId, lang: Lang): string {
           </div>`;
 }
 
+const NEW_TAB = (): string => `<span class="sr-only" ${text('newTab')}></span>`;
+const isExternal = (href: string): boolean => /^https?:/.test(href);
+
+/** Adresse d'une entrée de menu : page du site, adresse absolue, ou chemin de www dans la langue de la page. */
+const menuHref = (item: MenuItem, lang: Lang): string => (item.www === true ? wwwUrl(item.href, lang) : item.href);
+const itemLabel = (item: MenuItem): string => (item.name !== undefined ? item.name : `<span ${text(item.key as Key)}></span>`);
+
+function megaColumn(column: MenuColumn, lang: Lang): string {
+  const items = column.items
+    .map((item) => {
+      const href = menuHref(item, lang);
+      return `<li><a href="${href}" class="mega-link" data-img="${item.img}" ${attr({ 'data-desc': `${item.key}.d` as Key })}${isExternal(href) ? ' rel="noopener" target="_blank"' : ''}>${itemLabel(item)}${isExternal(href) ? NEW_TAB() : ''}</a></li>`;
+    })
+    .join('');
+  return `<div role="group" class="mega-col" ${attr({ 'aria-label': `mm.${column.id}.title` as Key })}>
+            <p class="mega-title tone-${column.tone}">${icon(column.icon, 'size-4')}<span ${text(`mm.${column.id}.title` as Key)}></span></p>
+            <ul>${items}</ul>
+          </div>`;
+}
+
+function megaMenu(lang: Lang): string {
+  const first = MENU[0]?.items[0];
+  if (first === undefined) return '';
+  return `<div id="mega-menu" class="mega" data-mega-menu hidden>
+        <div class="mx-auto max-w-7xl px-6 py-8">
+          <div class="mega-grid">
+            <div class="mega-cols">${MENU.map((column) => megaColumn(column, lang)).join('')}</div>
+            <div class="mega-preview" data-mega-preview aria-hidden="true">
+              <div class="mega-shot"><img src="${first.img}" alt="" width="1400" height="875" loading="lazy" decoding="async" /></div>
+              <p class="mega-preview-title" data-mp-title ${text(first.key as Key)}></p>
+              <p class="mega-preview-desc" data-mp-desc ${text(`${first.key}.d` as Key)}></p>
+            </div>
+          </div>
+          <div class="mega-foot">
+            <a class="mega-all" href="${wwwUrl(WWW_PATH.produits, lang)}" rel="noopener" target="_blank"><span ${text('mm.all')}></span>${NEW_TAB()}</a>
+            <a class="btn btn-primary btn-compact" href="${PAGES.playground}"><span ${text('nav.cta')}></span>${icon('arrowRight', 'size-4')}</a>
+          </div>
+        </div>
+      </div>`;
+}
+
 export function header(page: PageId, lang: Lang): string {
   const current = (link: NavLink): string => (link.pages.includes(page) ? ' aria-current="page"' : '');
   const desktop = NAV.map((link) => `<a class="nav-link" href="${link.href}"${current(link)} ${text(link.key)}></a>`).join(
     '\n          ',
   );
-  const mobile = NAV.map(
-    (link) =>
-      `<li><a class="menu-link" href="${link.href}"${current(link)}><span ${text(link.key)}></span>${icon('arrowRight', 'size-4 shrink-0')}</a></li>`,
-  ).join('\n          ');
+  const chips = [...NAV.map((link) => `<a class="chip-link" href="${link.href}"${current(link)} ${text(link.key)}></a>`), `<a class="chip-link" href="${PAGES.status}" ${text('nav.status')}></a>`, `<a class="chip-link" href="${WWW}" rel="noopener" target="_blank"><span ${text('nav.agency')}></span>${NEW_TAB()}</a>`].join('');
+  const cards = MENU.map((column) => {
+    const items = column.items
+      .map((item) => {
+        const href = menuHref(item, lang);
+        return `<li><a class="mobile-card-link" href="${href}"${isExternal(href) ? ' rel="noopener" target="_blank"' : ''}><span class="mobile-card-name">${itemLabel(item)}${isExternal(href) ? NEW_TAB() : ''}</span><span class="mobile-card-desc" ${text(`${item.key}.d` as Key)}></span></a></li>`;
+      })
+      .join('');
+    return `<div class="mobile-card">
+            <div class="mobile-card-shot"><img src="${column.img}" alt="" width="1400" height="875" loading="lazy" decoding="async" /></div>
+            <p class="mega-title tone-${column.tone}" ${text(`mm.${column.id}.title` as Key)}></p>
+            <ul>${items}</ul>
+          </div>`;
+  }).join('');
 
   return `<a class="skip-link" href="#main" ${text('skip')}></a>
     <aside class="top-banner" id="top-banner" ${attr({ 'aria-label': 'banner.label' })}>
-      <div class="mx-auto flex w-full max-w-7xl items-center justify-center gap-3 px-11 text-xs sm:px-12 md:text-sm">
-        <span class="truncate"><span class="hidden sm:inline" ${text('banner.text')}></span><span class="sm:hidden" ${text('banner.short')}></span></span>
-        <a class="banner-link" href="${REPO_URL}" rel="noopener"><span ${text('banner.link')}></span>${icon('arrowRight', 'size-3')}</a>
+      <div class="mx-auto flex w-full max-w-7xl items-center justify-center gap-3 px-4 text-xs sm:px-6 md:text-sm">
+        <a class="banner-pill" href="${wwwUrl(WWW_PATH.tarifs, lang)}" rel="noopener"><span dir="ltr" ${text('banner.pct')}></span><span class="hidden md:inline" ${text('banner.pill')}></span><span class="sr-only md:hidden" ${text('banner.pill')}></span></a>
+        <span class="truncate banner-text"><span class="hidden sm:inline" ${text('banner.text')}></span><span class="sm:hidden" ${text('banner.short')}></span></span>
+        <a class="banner-link" href="${wwwUrl(WWW_PATH.devis, lang)}" rel="noopener"><span ${text('banner.quote')}></span>${icon('arrowRight', 'size-3')}</a>
       </div>
-      <button type="button" class="banner-close" id="banner-close" ${attr({ 'aria-label': 'banner.close' })}>${icon('close', 'size-4')}</button>
     </aside>
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <header class="site-chrome" id="site-header">
       <nav class="mx-auto flex h-(--header-h) max-w-7xl items-center justify-between gap-3 px-4 transition-[height] duration-300 sm:px-6" ${attr({ 'aria-label': 'nav.label' })}>
         <a href="/" class="brand" ${attr({ 'aria-label': 'brand.home' })}>${mark(40)}${wordmark('text-xl sm:text-[1.375rem]')}</a>
         <div class="hidden items-center gap-5 lg:flex xl:gap-6">
+          <div class="relative" data-mega-wrap>
+            <a class="nav-link nav-mega" href="/#features" data-mega-trigger aria-expanded="false" aria-controls="mega-menu"><span>${BRAND}</span>${icon('chevron', 'mega-chevron size-3.5')}</a>
+          </div>
           ${desktop}
+          <a class="btn btn-primary btn-compact header-cta" href="${PAGES.playground}"><span ${text('nav.cta')}></span>${icon('arrowRight', 'size-4')}</a>
         </div>
         <div class="flex items-center gap-0.5 sm:gap-1.5">
-          <button type="button" class="search-trigger" data-open-search aria-haspopup="dialog">
-            ${icon('search', 'size-5 xl:size-4')}<span class="hidden xl:inline" ${text('search.open')}></span><kbd class="hidden xl:inline-flex" aria-hidden="true">Ctrl K</kbd><span class="sr-only xl:hidden" ${text('search.open')}></span>
-          </button>
+          <button type="button" class="icon-btn" data-open-search aria-haspopup="dialog" ${attr({ 'aria-label': 'search.open' })}>${icon('search', 'size-5')}</button>
           ${langSwitcher(page, lang)}
           <button type="button" id="theme-toggle" class="icon-btn" aria-pressed="false" ${attr({ 'aria-label': 'theme.dark' })}>${icon('moon', 'icon-moon size-5')}${icon('sun', 'icon-sun size-5')}</button>
           <button type="button" id="menu-toggle" class="icon-btn icon-btn-strong lg:hidden" aria-expanded="false" aria-controls="mobile-menu" ${attr({ 'aria-label': 'nav.menu' })}>${icon('menu', 'icon-menu size-6')}${icon('close', 'icon-close size-6')}</button>
         </div>
       </nav>
+      ${megaMenu(lang)}
     </header>
     <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" ${attr({ 'aria-label': 'menu.label' })} hidden>
-      <div class="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-6">
-        <p class="eyebrow" ${text('menu.eyebrow')}></p>
-        <ul class="flex flex-col">
-          ${mobile}
-          <li><a class="menu-link" href="${REPO_URL}" rel="noopener"><span>GitHub</span>${icon('arrowUpRight', 'size-4 shrink-0')}</a></li>
-        </ul>
-        <div class="flex flex-col gap-2">
-          <p class="eyebrow" ${text('lang.menu')}></p>
-          <div class="grid grid-cols-2 gap-2">
-            ${langItems(page, lang, 'lang-item lang-item-card', '')}
-          </div>
-        </div>
-        <a class="btn btn-primary" href="${PAGES.playground}" ${text('nav.cta')}></a>
+      <div class="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-6">
+        <div class="flex flex-wrap gap-2">${chips}</div>
+        <a class="btn btn-primary" href="${PAGES.playground}"><span ${text('nav.cta')}></span>${icon('arrowRight', 'size-4')}</a>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">${cards}</div>
       </div>
     </div>`;
 }
@@ -225,42 +270,83 @@ function overlays(): string {
     <div id="toasts" class="toasts" role="status" aria-live="polite" ${attr({ 'aria-label': 'toast.label' })}></div>`;
 }
 
-export function footer(): string {
-  const item = (href: string, key: Key, external = false): string =>
-    `<li><a class="footer-link" href="${href}"${external ? ' rel="noopener"' : ''}><span class="link-grow" ${text(key)}></span></a></li>`;
-  const column = (title: Key, items: string[]): string =>
-    `<nav aria-labelledby="footer-${title}">
-          <p class="footer-title" id="footer-${title}" ${text(title)}></p>
-          <ul>${items.join('')}</ul>
-        </nav>`;
+const LINKEDIN =
+  '<svg class="size-[18px]" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>';
+const X_MARK =
+  '<svg class="size-4" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+
+/**
+ * Pied de page en ligne, comme celui de www : contact sur une ligne, six applications
+ * phares en vignettes, trois colonnes de liens, barre légale en bas.
+ */
+export function footer(lang: Lang): string {
+  const item = (href: string, label: string, external = false, badge = ''): string =>
+    `<li><a class="footer-link" href="${href}"${external ? ' rel="noopener" target="_blank"' : ''}><span class="link-grow">${label}</span>${badge}${external ? `${icon('arrowUpRight', 'size-3 text-white/50')}${NEW_TAB()}` : ''}</a></li>`;
+  const own = (href: string, key: Key): string => item(href, `<span ${text(key)}></span>`);
+  const group = (path: string, key: Key): string => item(wwwUrl(path, lang), `<span ${text(key)}></span>`, true);
+  const mit = '<span class="footer-badge" translate="no">MIT</span>';
+  const thumbs = APPS.map(
+    (app) => `<li><a class="app-thumb" href="${app.href}" rel="noopener" target="_blank">
+              <span class="app-thumb-shot"><img src="/apps/${app.img}.webp" alt="" width="320" height="200" loading="lazy" decoding="async" /></span>
+              <span class="app-thumb-name">${icon(app.icon, 'size-4 shrink-0 text-gold')}<span>${app.name}</span>${icon('arrowUpRight', 'app-thumb-arrow size-3.5')}${NEW_TAB()}</span>
+            </a></li>`,
+  ).join('');
+  const column = (label: Key | string, items: string[], literal = false): string =>
+    `<nav class="footer-col" aria-label="${literal ? label : ''}" ${literal ? '' : attr({ 'aria-label': label as Key })}>
+            <p class="footer-col-title" ${literal ? '' : text(label as Key)}>${literal ? label : ''}</p>
+            <ul>${items.join('')}</ul>
+          </nav>`;
 
   return `<footer class="site-footer">
-      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-5">
-          <div class="lg:col-span-2">
-            <a href="/" class="brand brand-on-dark mb-6" ${attr({ 'aria-label': 'brand.home' })}>${mark(40, true)}${wordmark('text-2xl')}</a>
-            <p class="mb-6 max-w-xs text-sm leading-relaxed text-white/75" ${text('footer.tagline')}></p>
-            <p class="footer-chip" ${text('footer.chip')}></p>
-            <p class="mt-6 max-w-xs text-xs text-white/75" ${text('footer.notrack')}></p>
+      <div class="footer-contact">
+        <div class="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-8">
+            <a class="footer-mail" href="mailto:${COMPANY.email}">${COMPANY.email}</a>
+            <a class="footer-phone" href="${COMPANY.phoneHref}">${COMPANY.phone}</a>
           </div>
-          ${column('footer.product', [item(PAGES.playground, 'footer.playground'), item('/#features', 'footer.features'), item('/#examples', 'footer.examples'), item('/#self-host', 'footer.selfHost'), item('/#faq', 'footer.faq')])}
-          ${column('footer.developers', [item(PAGES.quickstart, 'footer.quickstart'), item(PAGES.docs, 'footer.docs'), item('/api/v1/openapi.json', 'footer.openapi'), item(PAGES.glossary, 'footer.glossary'), item(REPO_URL, 'footer.source', true)])}
-          ${column('footer.info', [item(PAGES.status, 'footer.status'), item(PAGES.security, 'footer.security'), item(PAGES.accessibility, 'footer.accessibility'), item(PAGES.legal, 'footer.legal')])}
-        </div>
-        <div class="kayzen-credit" data-publisher="${PUBLISHER}">
-          <img src="/kayzen-logo.webp" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-12 shrink-0" />
-          <div class="kayzen-credit-text">
-            <p class="font-display text-lg font-bold tracking-tight text-white uppercase" ${text('footer.kayzen.title')}></p>
-            <p class="text-sm text-white/75" ${text('footer.kayzen.body')}></p>
-          </div>
-          <a class="btn btn-on-navy btn-compact" href="${PUBLISHER_URL}" rel="noopener"><span ${text('footer.kayzen.link')}></span>${icon('arrowUpRight', 'size-4')}</a>
-        </div>
-        <div class="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/15 pt-8 text-xs text-white/80 md:flex-row md:items-center">
-          <p ${text('footer.license')}></p>
-          <p><span ${text('built')}></span> <!--@built--></p>
+          <a class="btn btn-primary footer-cta" href="${PAGES.playground}"><span ${text('nav.cta')}></span>${icon('arrowRight', 'size-4')}</a>
         </div>
       </div>
-      <div class="im-filigrane" aria-hidden="true" data-mark="${BRAND}"></div>
+      <div class="mx-auto max-w-7xl px-6 pt-12 pb-8">
+        <nav ${attr({ 'aria-label': 'footer.apps.label' })}>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="footer-apps-title" ${text('footer.apps.title')}></p>
+              <p class="footer-apps-lead" ${text('footer.apps.lead')}></p>
+            </div>
+            <a class="footer-all" href="${wwwUrl(WWW_PATH.produits, lang)}" rel="noopener" target="_blank"><span class="link-grow" ${text('footer.apps.all')}></span>${icon('arrowRight', 'size-3.5')}${NEW_TAB()}</a>
+          </div>
+          <ul class="footer-apps">${thumbs}</ul>
+        </nav>
+        <div class="footer-grid">
+          <div class="footer-about">
+            <a href="/" class="brand brand-on-dark" ${attr({ 'aria-label': 'brand.home' })}>${mark(40, true)}${wordmark('text-xl')}</a>
+            <p class="footer-about-text" ${text('footer.about')}></p>
+            <div class="flex flex-wrap items-center gap-2">
+              <a class="footer-social" href="${COMPANY.linkedin}" rel="noopener" target="_blank" ${attr({ 'aria-label': 'footer.linkedin' })}>${LINKEDIN}</a>
+              <a class="footer-social" href="${COMPANY.x}" rel="noopener" target="_blank" ${attr({ 'aria-label': 'footer.x' })}>${X_MARK}</a>
+            </div>
+            <ul class="footer-facts">
+              <li>${icon('mapPin', 'mt-0.5 size-4 shrink-0 text-gold')}<span ${text('footer.place')}></span></li>
+              <li>${icon('clock', 'mt-0.5 size-4 shrink-0 text-gold')}<span ${text('footer.hours')}></span></li>
+            </ul>
+            <a class="footer-google" href="${COMPANY.google}" rel="noopener" target="_blank"><span class="link-grow" ${text('footer.google')}></span>${icon('arrowUpRight', 'size-3.5')}${NEW_TAB()}</a>
+          </div>
+          <div class="footer-cols">
+            ${column(BRAND, [own(PAGES.playground, 'footer.playground'), own('/#features', 'footer.features'), own(PAGES.quickstart, 'footer.quickstart'), own(PAGES.docs, 'footer.docs'), own('/api/v1/openapi.json', 'footer.openapi'), own('/#self-host', 'footer.selfHost'), own('/#faq', 'footer.faq'), own(PAGES.status, 'footer.status')], true)}
+            ${column(PUBLISHER, [item(WWW, `<span ${text('footer.k.agency')}></span>`, true), group(WWW_PATH.produits, 'footer.k.apps'), group(WWW_PATH.portfolio, 'footer.k.work'), group(WWW_PATH.methode, 'footer.k.method'), group(WWW_PATH.tarifs, 'footer.k.pricing'), group(WWW_PATH.rdv, 'mm.with.rdv'), group(WWW_PATH.contact, 'footer.k.contact')], true)}
+            ${column('footer.free', [item(REPO_URL, `<span ${text('footer.source')}></span>`, true, mit), item('https://eu-web-compliance.kayzen-lyon.com/', 'EU Web Compliance', true, mit), item('https://kreate.kayzen-lyon.com/', 'Kreate', true, mit)])}
+          </div>
+        </div>
+        <div class="footer-bar">
+          <p>© ${new Date().getFullYear()} ${COMPANY.name}</p>
+          <ul>
+            <li><a class="footer-legal" href="${PAGES.legal}"><span class="link-grow" ${text('footer.legal')}></span></a></li>
+            <li><a class="footer-legal" href="${PAGES.accessibility}"><span class="link-grow" ${text('footer.accessibility')}></span></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="im-filigrane" aria-hidden="true" data-mark="${PUBLISHER}"></div>
     </footer>
     ${a11yPanel()}
     ${overlays()}`;

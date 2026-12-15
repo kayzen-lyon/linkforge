@@ -129,7 +129,8 @@ export const home = {
   'faq.7.a':
     'Non. Il ne dépose aucun cookie et ne charge aucun outil de mesure d’audience. Vos préférences de thème, de langue et d’accessibilité restent dans votre navigateur. Le détail figure dans les [mentions légales](/legal).',
   'cta.title': 'Essayez Omnillink sur vos propres liens',
-  'cta.lead': 'La démo tourne sur cette instance. Le code est sur GitHub si vous préférez l’héberger vous-même.',
+  'cta.lead': 'La démo tourne sur cette instance. Le [code est sur GitHub](https://github.com/kayzen-lyon/linkforge) si vous préférez l’héberger vous-même.',
+  'cta.rdv': 'Réserver un échange de 30 min',
   'hero.demo.label': 'Une adresse, trois résultats',
   'hero.demo.caption': 'Réponses réelles de l’API, capturées sur une page de test.',
   'hero.demo.card': 'Aperçu de lien',

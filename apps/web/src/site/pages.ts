@@ -13,6 +13,7 @@ import { renderDocsBody, renderDocsNav } from '../docs/render.ts';
 import { escapeHtml } from '../lib/inline.ts';
 import { breadcrumb } from './chrome.ts';
 import { PAGES, REPO_URL, REPO_WEB_DIR, SITE_ORIGIN, type GuideId, type Lang, type PageId } from './config.ts';
+import { WWW_PATH, wwwUrl } from './group.ts';
 import { icon, type IconName } from './icons.ts';
 
 const t = (key: string): string => `data-i18n="${key}"`;
@@ -240,7 +241,7 @@ omnillink meta https://github.com --json | jq .data.image.url
 omnillink shot https://github.com -o github.png
 cat urls.txt | omnillink meta --json --concurrency 8 > meta.ndjson`;
 
-function home(): string {
+function home(lang: Lang): string {
   const feature = (key: string, name: IconName): string =>
     `<li><article class="feature-card glass-strong card-lift" data-reveal>
               <span class="icon-tile mb-6">${icon(name, 'size-6')}</span>
@@ -297,9 +298,9 @@ function home(): string {
             </ul>
             <div class="flex flex-col gap-3 sm:flex-row">
               <a class="btn btn-primary" href="#demo"><span ${t('hero.cta.demo')}></span>${icon('arrowRight', 'size-4')}</a>
-              <a class="btn btn-secondary" href="${PAGES.docs}" ${t('hero.cta.docs')}></a>
+              <a class="btn btn-secondary" href="${wwwUrl(WWW_PATH.rdv, lang)}" rel="noopener" ${t('cta.rdv')}></a>
             </div>
-            <p class="mt-4"><a class="text-link" href="${REPO_URL}" rel="noopener"><span class="link-grow" ${t('hero.cta.github')}></span>${icon('arrowUpRight', 'size-4')}</a></p>
+            <p class="mt-4"><a class="text-link" href="${PAGES.docs}"><span class="link-grow" ${t('hero.cta.docs')}></span>${icon('arrowRight', 'size-4')}</a></p>
           </div>
           ${heroDemo()}
         </div>
@@ -483,8 +484,7 @@ function home(): string {
           <p class="max-w-2xl text-lg" ${t('cta.lead')}></p>
           <div class="flex flex-col gap-3 sm:flex-row">
             <a class="btn btn-primary" href="${PAGES.playground}"><span ${t('hero.cta.demo')}></span>${icon('arrowRight', 'size-4')}</a>
-            <a class="btn btn-on-navy" href="${PAGES.docs}" ${t('hero.cta.docs')}></a>
-            <a class="btn btn-on-navy" href="${REPO_URL}" rel="noopener"><span ${t('hero.cta.github')}></span>${icon('arrowUpRight', 'size-4')}</a>
+            <a class="btn btn-on-navy" href="${wwwUrl(WWW_PATH.rdv, lang)}" rel="noopener" ${t('cta.rdv')}></a>
           </div>
         </div>
       </section>
@@ -735,7 +735,7 @@ function legal(): string {
   const row = (key: string, text: string): string => `<tr><th scope="row"><code class="param-name">omnillink-${key}</code></th><td ${t(text)}></td></tr>`;
   const storage = `<div class="ref-table-wrap"><table class="ref-table ref-table-plain">
             <thead><tr><th scope="col" ${t('storage.th.key')}></th><th scope="col" ${t('storage.th.purpose')}></th></tr></thead>
-            <tbody>${row('theme', 'storage.theme')}${row('lang', 'storage.lang')}${row('a11y', 'storage.a11y')}${row('banner', 'storage.banner')}${row('history', 'storage.history')}</tbody>
+            <tbody>${row('theme', 'storage.theme')}${row('lang', 'storage.lang')}${row('a11y', 'storage.a11y')}${row('history', 'storage.history')}</tbody>
           </table></div>`;
   return prosePage(
     [
@@ -751,7 +751,7 @@ function legal(): string {
       section('software.title', p('software.p'), 'l-software'),
       section(
         'privacy.title',
-        `${p('privacy.none')}<h3 ${t('storage.title')}></h3>${p('storage.p')}${storage}<h3 ${t('demo.title')}></h3>${list(range('demo', 3))}<h3 ${t('logs.title')}></h3>${p('logs.p')}`,
+        `${p('privacy.none')}<h3 ${t('storage.title')}></h3>${p('storage.p')}${storage}<h3 ${t('demo.title')}></h3>${list(range('demo', 4))}<h3 ${t('logs.title')}></h3>${p('logs.p')}`,
         'l-privacy',
       ),
       section('rights.title', p('rights.p'), 'l-rights'),
@@ -808,7 +808,7 @@ export function pageBody(page: PageId, lang: Lang): string {
   if (guide !== undefined) return guidePage(guide, lang);
   switch (page) {
     case 'home':
-      return home();
+      return home(lang);
     case 'docs':
       return reference(lang);
     case 'playground':

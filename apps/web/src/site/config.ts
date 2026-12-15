@@ -71,7 +71,6 @@ export const STORAGE = {
   theme: 'omnillink-theme',
   lang: 'omnillink-lang',
   a11y: 'omnillink-a11y',
-  banner: 'omnillink-banner',
   history: 'omnillink-history',
 } as const;
 

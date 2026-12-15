@@ -126,7 +126,8 @@ export const home: Record<keyof typeof source, string> = {
   'faq.7.a':
     'No. It sets no cookies and loads no analytics tool. Your theme, language and accessibility preferences stay in your browser. The details are in the [legal notice](/en/legal).',
   'cta.title': 'Try Omnillink on your own links',
-  'cta.lead': 'The demo runs on this instance. The code is on GitHub if you would rather host it yourself.',
+  'cta.lead': 'The demo runs on this instance. The [code is on GitHub](https://github.com/kayzen-lyon/linkforge) if you would rather host it yourself.',
+  'cta.rdv': 'Book a 30 min call',
   'hero.demo.label': 'One address, three results',
   'hero.demo.caption': 'Real API responses, captured on a test page.',
   'hero.demo.card': 'Link preview',

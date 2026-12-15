@@ -202,5 +202,5 @@ export function securityTxt(modified: string): string {
 }
 
 export function humansTxt(modified: string): string {
-  return `/* TEAM */\nDesign and development: ${PUBLISHER}\nSite: ${PUBLISHER_URL}\nLocation: Lyon, France\n\n/* SITE */\nLast update: ${modified.slice(0, 10)}\nLanguages: French, English\nStandards: HTML, CSS, TypeScript\nSoftware: Vite, Tailwind CSS, no framework\nSource: ${REPO_URL}\n`;
+  return `/* TEAM */\nDesign and development: ${PUBLISHER}\nSite: ${PUBLISHER_URL}\n\n/* SITE */\nLast update: ${modified.slice(0, 10)}\nLanguages: French, English\nStandards: HTML, CSS, TypeScript\nSoftware: Vite, Tailwind CSS, no framework\nSource: ${REPO_URL}\n`;
 }

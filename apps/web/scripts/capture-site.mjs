@@ -22,8 +22,6 @@ const out = fileURLToPath(new URL('../public/samples/', import.meta.url));
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce', colorScheme: 'light' });
-// The announcement banner is closed: the capture shows the page, not the announcement.
-await context.addInitScript(() => localStorage.setItem('omnillink-banner', 'closed'));
 for (const [name, path] of PAGES) {
   const page = await context.newPage();
   await page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });

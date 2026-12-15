@@ -1,5 +1,5 @@
 /**
- * Behaviour shared by every page: theme, header, top banner, language
+ * Behaviour shared by every page: theme, header, mega menu, language
  * selector, mobile menu, accessibility options, search and commands, keyboard
  * help, notifications, copy buttons, heading anchors, scroll reveal, tab
  * indicators and the offline fallback.
@@ -166,12 +166,77 @@ export function scrollToTop(): void {
   document.getElementById('main')?.focus({ preventScroll: true });
 }
 
-function initBanner(): void {
-  document.getElementById('banner-close')?.addEventListener('click', () => {
-    root.classList.add('no-banner');
-    store(STORAGE.banner, 'closed');
-    document.getElementById('site-header')?.querySelector<HTMLElement>('a, button')?.focus();
+// ---- Mega menu: opens on hover or keyboard, previews the entry under the pointer -------------
+
+function initMegaMenu(): () => boolean {
+  const header = document.getElementById('site-header');
+  const menu = document.querySelector<HTMLElement>('[data-mega-menu]');
+  const trigger = document.querySelector<HTMLElement>('[data-mega-trigger]');
+  const wrap = document.querySelector<HTMLElement>('[data-mega-wrap]');
+  if (header === null || menu === null || trigger === null || wrap === null) return () => false;
+  const preview = menu.querySelector<HTMLElement>('[data-mega-preview]');
+  const image = preview?.querySelector<HTMLImageElement>('img') ?? null;
+  const title = menu.querySelector<HTMLElement>('[data-mp-title]');
+  const description = menu.querySelector<HTMLElement>('[data-mp-desc]');
+  const links = [...menu.querySelectorAll<HTMLAnchorElement>('a[data-img]')];
+  let closeTimer = 0;
+  let hoverTimer = 0;
+
+  const setOpen = (open: boolean, focusFirst = false, refocus = false): void => {
+    window.clearTimeout(closeTimer);
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open && focusFirst) menu.querySelector<HTMLElement>('a')?.focus();
+    if (!open && refocus) trigger.focus();
+  };
+  const leave = (): void => {
+    closeTimer = window.setTimeout(() => setOpen(false), 200);
+  };
+
+  wrap.addEventListener('mouseenter', () => setOpen(true));
+  wrap.addEventListener('mouseleave', leave);
+  menu.addEventListener('mouseenter', () => window.clearTimeout(closeTimer));
+  menu.addEventListener('mouseleave', leave);
+  trigger.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || (event.key === 'Enter' && menu.hidden)) {
+      event.preventDefault();
+      setOpen(true, true);
+    }
   });
+  header.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !header.contains(event.relatedTarget)) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) setOpen(false, false, menu.contains(document.activeElement));
+  });
+  document.addEventListener('mousedown', (event) => {
+    if (!menu.hidden && event.target instanceof Node && !header.contains(event.target)) setOpen(false);
+  });
+
+  const show = (link: HTMLAnchorElement): void => {
+    for (const other of links) other.toggleAttribute('data-current', other === link);
+    const source = link.dataset['img'];
+    if (image !== null && source !== undefined && !image.src.endsWith(source)) image.src = source;
+    if (title !== null) title.textContent = link.textContent.replace(/\s*\(.*\)\s*$/, '');
+    if (description !== null) description.textContent = link.dataset['desc'] ?? '';
+    if (preview !== null) {
+      preview.removeAttribute('data-swap');
+      void preview.offsetWidth;
+      preview.setAttribute('data-swap', 'true');
+    }
+  };
+  for (const link of links) {
+    link.addEventListener('mouseenter', () => {
+      window.clearTimeout(hoverTimer);
+      hoverTimer = window.setTimeout(() => show(link), 90);
+    });
+    link.addEventListener('focus', () => {
+      window.clearTimeout(hoverTimer);
+      show(link);
+    });
+    link.addEventListener('click', () => setOpen(false));
+  }
+  return () => !menu.hidden;
 }
 
 // ---- Language selector (same contract as kayzen-lyon.com) -------------------------
@@ -754,9 +819,10 @@ function initOffline(): void {
 
 export function initShared(i18n: I18n<CommonKey>): void {
   initTheme();
-  initBanner();
   initLangSwitcher();
-  initScroll(initMenu());
+  const megaOpen = initMegaMenu();
+  const menuOpen = initMenu();
+  initScroll(() => menuOpen() || megaOpen());
   const openA11y = initA11y(i18n);
   initDialogs();
   initShortcuts(initSearch(i18n, openA11y));
