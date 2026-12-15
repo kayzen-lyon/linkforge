@@ -732,7 +732,7 @@
       color: hsl(0 0% 100%);
     }
     .btn-primary:hover:not([disabled]) {
-      background: color-mix(in srgb, var(--primary) 90%, var(--background));
+      background: color-mix(in srgb, var(--primary) 90%, var(--foreground));
       box-shadow: var(--shadow-cta);
     }
     .btn-secondary:hover {
