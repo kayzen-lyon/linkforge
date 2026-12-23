@@ -133,7 +133,7 @@ export const common = {
   'lab.note': 'Scores sur 100. Essai de laboratoire : une construction locale du site, servie par l’API sur la même machine, auditée une fois par page dans Chromium sans interface, avec le bridage simulé par défaut de Lighthouse. Ce ne sont ni des mesures de terrain, ni celles du site en ligne. Le score d’accessibilité ne couvre que les contrôles automatisables : il ne remplace pas un audit.',
   'banner.label': 'Offre en cours',
   'banner.pct': '−30 %',
-  'banner.pill': 'Tarifs · 31/12/2026',
+  'banner.pill': 'Création de sites · 31/12/2026',
   'banner.text': 'Devis gratuit, réponse sous 24 h — paiement en trois étapes',
   'banner.short': 'Devis gratuit sous 24 h',
   'banner.quote': 'Obtenir mon devis',

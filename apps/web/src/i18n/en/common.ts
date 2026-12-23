@@ -134,7 +134,7 @@ export const common: Record<keyof typeof source, string> = {
   'lab.note': 'Scores out of 100. A lab run: a local build of the site, served by the API on the same machine, audited once per page in headless Chromium with Lighthouse’s default simulated throttling. These are neither field measurements nor those of the live site. The accessibility score only covers checks that can be automated: it does not replace an audit.',
   'banner.label': 'Current offer',
   'banner.pct': '−30 %',
-  'banner.pill': 'Pricing · 31 Dec 2026',
+  'banner.pill': 'Website projects · 31 Dec 2026',
   'banner.text': 'Free quote, reply within 24 h — payment in three stages',
   'banner.short': 'Free quote within 24 h',
   'banner.quote': 'Get my quote',
