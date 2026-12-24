@@ -158,6 +158,8 @@ export const common = {
   'mm.dev.status': 'État du service',
   'mm.dev.status.d': 'La disponibilité de l’instance, lue en direct.',
   'mm.apps.title': 'Applications KAYZEN',
+  'mm.apps.email.d': 'Messagerie sécurisée pour Windows, version de test.',
+  'mm.apps.uptosell.d': 'Prospection B2B, chaque message validé avant l’envoi.',
   'mm.apps.juris.d': 'Recherche juridique gratuite, à partir des seules sources officielles.',
   'mm.apps.kloud.d': 'Un lecteur dans l’Explorateur, rangé dans votre compte Telegram.',
   'mm.apps.kleaner.d': 'Nettoyage de PC gratuit, avec quarantaine de 7 jours pour tout annuler.',

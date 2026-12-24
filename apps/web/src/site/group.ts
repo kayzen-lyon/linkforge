@@ -43,8 +43,10 @@ export const COMPANY = {
 
 const REF = '?ref=omnillink';
 
-/** Les six applications phares du pied de page de www (vignettes dans `public/apps/`). */
+/** Les huit applications phares du pied de page de www (vignettes dans `public/apps/`). */
 export const APPS: ReadonlyArray<{ readonly name: string; readonly href: string; readonly img: string; readonly icon: IconName }> = [
+  { name: 'Em@il by KAYZEN', href: `https://email.kayzen-lyon.com/${REF}`, img: 'email', icon: 'mail' },
+  { name: 'UptoSell', href: `https://uptosell.kayzen-lyon.com/${REF}`, img: 'uptosell', icon: 'search' },
   { name: 'JURIS LIMEN', href: `https://juris.kayzen-lyon.com/${REF}`, img: 'juris', icon: 'scale' },
   { name: 'KAYZEN CRM', href: `https://crm.kayzen-lyon.com/${REF}`, img: 'crm', icon: 'refresh' },
   { name: 'KAYZEN Inbox', href: `${WWW}/portfolio/kayzen-inbox${REF}`, img: 'inbox', icon: 'mail' },
@@ -107,6 +109,8 @@ export const MENU: readonly MenuColumn[] = [
     icon: 'stack',
     img: '/apps/kloud.webp',
     items: [
+      { key: 'mm.apps.email', name: 'Em@il by KAYZEN', href: `https://email.kayzen-lyon.com/${REF}`, img: '/apps/email.webp' },
+      { key: 'mm.apps.uptosell', name: 'UptoSell', href: `https://uptosell.kayzen-lyon.com/${REF}`, img: '/apps/uptosell.webp' },
       { key: 'mm.apps.juris', name: 'JURIS LIMEN', href: `https://juris.kayzen-lyon.com/${REF}`, img: '/apps/juris.webp' },
       { key: 'mm.apps.kloud', name: 'Kayzen Kloud', href: `https://kloud.kayzen-lyon.com/${REF}`, img: '/apps/kloud.webp' },
       { key: 'mm.apps.kleaner', name: 'Kleaner by KAYZEN', href: `https://kleaner.kayzen-lyon.com/${REF}`, img: '/apps/kleaner.webp' },

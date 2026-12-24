@@ -159,6 +159,8 @@ export const common: Record<keyof typeof source, string> = {
   'mm.dev.status': 'Service status',
   'mm.dev.status.d': 'The availability of the instance, read live.',
   'mm.apps.title': 'KAYZEN applications',
+  'mm.apps.email.d': 'Secure email for Windows, test version.',
+  'mm.apps.uptosell.d': 'B2B prospecting, every message approved before sending.',
   'mm.apps.juris.d': 'Free legal research, from official sources only.',
   'mm.apps.kloud.d': 'A player inside File Explorer, stored in your Telegram account.',
   'mm.apps.kleaner.d': 'Free PC cleaning, with a 7-day quarantine to undo anything.',
