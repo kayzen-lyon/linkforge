@@ -67,8 +67,8 @@ export const home: Record<keyof typeof source, string> = {
   'selfHost.fact3.body':
     'Cache durations, timeouts, browser concurrency, rate limit, allowed ports: every setting is an environment variable.',
   'selfHost.cta': 'View the repository on GitHub',
-  'hero.title.a': 'One URL in.',
-  'hero.title.b': 'Metadata, screenshot, PDF and content out.',
+  'hero.title.a': 'The API that reads a web page for you:',
+  'hero.title.b': 'content, screenshot and PDF.',
   'hero.chip.mit': 'MIT licence',
   'hero.chip.selfHost': 'Self-hostable',
   'hero.chip.ssrf': 'SSRF protection',

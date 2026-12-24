@@ -67,8 +67,8 @@ export const home = {
   'selfHost.fact3.body':
     'Durées de cache, délais, concurrence du navigateur, limite de débit, ports autorisés : chaque réglage est une variable d’environnement.',
   'selfHost.cta': 'Voir le dépôt sur GitHub',
-  'hero.title.a': 'Une URL en entrée.',
-  'hero.title.b': 'Métadonnées, capture, PDF et contenu en sortie.',
+  'hero.title.a': 'L’API qui lit une page web à votre place :',
+  'hero.title.b': 'contenu, capture d’écran et PDF.',
   'hero.chip.mit': 'Licence MIT',
   'hero.chip.selfHost': 'Auto-hébergeable',
   'hero.chip.ssrf': 'Protection SSRF',
