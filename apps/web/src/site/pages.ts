@@ -743,7 +743,7 @@ function legal(): string {
       '</header>',
       section(
         'publisher.title',
-        p('publisher.p') + list(['form', 'seat', 'office', 'siret', 'siren', 'ape', 'vat', 'phone', 'email'].map((key) => `publisher.${key}`), 'plain-list'),
+        p('publisher.p') + list(['form', 'seat', 'siret', 'siren', 'ape', 'vat', 'phone', 'email'].map((key) => `publisher.${key}`), 'plain-list'),
         'l-publisher',
       ),
       section('director.title', p('director.p'), 'l-director'),
