@@ -299,6 +299,12 @@ export function footer(lang: Lang): string {
 
   return `<footer class="site-footer">
       <div class="footer-contact">
+        <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <p class="max-w-3xl text-sm text-white/80"><strong class="text-white" ${text('footer.avis.free')}></strong> <span ${text('footer.avis.ask')}></span></p>
+          <a class="footer-google shrink-0" href="https://www.kayzen-lyon.com/avis-google" rel="noopener" target="_blank"><span class="link-grow" ${text('footer.avis.cta')}></span>${icon('arrowUpRight', 'size-3.5')}${NEW_TAB()}</a>
+        </div>
+      </div>
+      <div class="footer-contact">
         <div class="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8 lg:flex-row lg:items-center lg:justify-between">
           <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-8">
             <a class="footer-mail" href="mailto:${COMPANY.email}">${COMPANY.email}</a>
