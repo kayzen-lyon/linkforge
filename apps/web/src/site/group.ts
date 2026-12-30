@@ -43,7 +43,7 @@ export const COMPANY = {
 
 const REF = '?ref=omnillink';
 
-/** Les huit applications phares du pied de page de www (vignettes dans `public/apps/`). */
+/** Les neuf applications phares du pied de page de www (vignettes dans `public/apps/`). */
 export const APPS: ReadonlyArray<{ readonly name: string; readonly href: string; readonly img: string; readonly icon: IconName }> = [
   { name: 'Em@il by KAYZEN', href: `https://email.kayzen-lyon.com/${REF}`, img: 'email', icon: 'mail' },
   { name: 'UptoSell', href: `https://uptosell.kayzen-lyon.com/${REF}`, img: 'uptosell', icon: 'search' },
@@ -51,6 +51,7 @@ export const APPS: ReadonlyArray<{ readonly name: string; readonly href: string;
   { name: 'KAYZEN CRM', href: `https://crm.kayzen-lyon.com/${REF}`, img: 'crm', icon: 'refresh' },
   { name: 'KAYZEN Inbox', href: `${WWW}/portfolio/kayzen-inbox${REF}`, img: 'inbox', icon: 'mail' },
   { name: 'Kleaner by KAYZEN', href: `https://kleaner.kayzen-lyon.com/${REF}`, img: 'kleaner', icon: 'shield' },
+  { name: 'K. Zip', href: `https://zip.kayzen-lyon.com/${REF}`, img: 'zip', icon: 'stack' },
   { name: 'KAYZ', href: `https://assistant.kayzen-lyon.com/${REF}`, img: 'kayz', icon: 'send' },
   { name: 'Kayzen Kloud', href: `https://kloud.kayzen-lyon.com/${REF}`, img: 'kloud', icon: 'hardDrive' },
 ];
@@ -114,6 +115,7 @@ export const MENU: readonly MenuColumn[] = [
       { key: 'mm.apps.juris', name: 'JURIS LIMEN', href: `https://juris.kayzen-lyon.com/${REF}`, img: '/apps/juris.webp' },
       { key: 'mm.apps.kloud', name: 'Kayzen Kloud', href: `https://kloud.kayzen-lyon.com/${REF}`, img: '/apps/kloud.webp' },
       { key: 'mm.apps.kleaner', name: 'Kleaner by KAYZEN', href: `https://kleaner.kayzen-lyon.com/${REF}`, img: '/apps/kleaner.webp' },
+      { key: 'mm.apps.zip', name: 'K. Zip', href: `https://zip.kayzen-lyon.com/${REF}`, img: '/apps/zip.webp' },
       { key: 'mm.apps.all', href: WWW_PATH.produits, www: true, img: '/apps/kayz.webp' },
     ],
   },

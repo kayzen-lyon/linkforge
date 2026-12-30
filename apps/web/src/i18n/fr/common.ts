@@ -163,6 +163,7 @@ export const common = {
   'mm.apps.juris.d': 'Recherche juridique gratuite, à partir des seules sources officielles.',
   'mm.apps.kloud.d': 'Un lecteur dans l’Explorateur, rangé dans votre compte Telegram.',
   'mm.apps.kleaner.d': 'Nettoyage de PC gratuit, avec quarantaine de 7 jours pour tout annuler.',
+  'mm.apps.zip.d': 'Compresser, extraire et analyser ses archives. Gratuit, open source.',
   'mm.apps.all': 'Toutes les applications',
   'mm.apps.all.d': 'Le catalogue complet des outils conçus par KAYZEN.',
   'mm.with.title': 'Avec KAYZEN',

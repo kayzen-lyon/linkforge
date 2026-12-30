@@ -164,6 +164,7 @@ export const common: Record<keyof typeof source, string> = {
   'mm.apps.juris.d': 'Free legal research, from official sources only.',
   'mm.apps.kloud.d': 'A player inside File Explorer, stored in your Telegram account.',
   'mm.apps.kleaner.d': 'Free PC cleaning, with a 7-day quarantine to undo anything.',
+  'mm.apps.zip.d': 'Compress, extract and scan archives. Free, open source.',
   'mm.apps.all': 'All applications',
   'mm.apps.all.d': 'The full catalogue of tools built by KAYZEN.',
   'mm.with.title': 'With KAYZEN',
