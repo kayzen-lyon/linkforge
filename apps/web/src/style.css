@@ -4223,9 +4223,109 @@ picture {
   background: var(--code-muted);
 }
 
-/* Hero: text on the left, a wall of response miniatures in perspective on the right, cut on the bias. */
-.im-wall {
+/* Hero: text on the left, the crystal prism on the right (drawing: src/prisme/). The still image has the
+   framing of the scene: it stays in place without script or without WebGL 2. */
+.prism {
+  margin-inline: -1rem;
+}
+.prism-scene {
+  position: relative;
+  height: min(116vw, 40rem);
+  background: var(--prism-still) center / cover no-repeat;
+  touch-action: pan-y;
+}
+.prism {
+  --prism-still: url('/prism/still-fr-phone.webp');
+}
+[data-theme='dark'] .prism {
+  --prism-still: url('/prism/still-fr-phone-dark.webp');
+}
+.prism:lang(en) {
+  --prism-still: url('/prism/still-en-phone.webp');
+}
+[data-theme='dark'] .prism:lang(en) {
+  --prism-still: url('/prism/still-en-phone-dark.webp');
+}
+@media (min-width: 560px) {
+  .prism {
+    --prism-still: url('/prism/still-fr.webp');
+  }
+  [data-theme='dark'] .prism {
+    --prism-still: url('/prism/still-fr-dark.webp');
+  }
+  .prism:lang(en) {
+    --prism-still: url('/prism/still-en.webp');
+  }
+  [data-theme='dark'] .prism:lang(en) {
+    --prism-still: url('/prism/still-en-dark.webp');
+  }
+}
+.prism-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.prism.is-ready .prism-scene {
+  background: none;
+  cursor: grab;
+}
+.prism.is-ready .prism-scene:active {
+  cursor: grabbing;
+}
+.prism.is-ready canvas {
+  opacity: 1;
+}
+.prism-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0.75rem 1rem 0;
+}
+.prism-outputs {
+  flex: 1;
+  min-width: 0;
+}
+.prism-output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  line-height: 1.35;
+}
+.prism-output[hidden] {
   display: none;
+}
+.prism-output strong {
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+.prism-output .mono,
+.prism figcaption {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+.prism figcaption {
+  margin: 0.25rem 1rem 0;
+}
+.prism-btn {
+  flex: none;
+  border: 1px solid var(--border-strong);
+  color: var(--navy);
+}
+.prism:not(.is-ready) .prism-btn,
+.prism-pause[aria-pressed='false'] > :last-child,
+.prism-pause[aria-pressed='true'] > :first-child,
+.reduce-motion .prism-pause {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prism-pause {
+    display: none;
+  }
 }
 @media (min-width: 1024px) {
   .hero {
@@ -4239,21 +4339,29 @@ picture {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    max-width: min(40rem, 47%);
+    max-width: min(38rem, 45%);
     min-height: var(--im-first);
     padding-block: 2.5rem;
   }
-  .im-wall {
+  .prism {
     position: absolute;
     top: 0;
     right: 0;
-    left: 50%;
-    z-index: -1;
-    display: block;
+    left: 48%;
+    display: flex;
+    flex-direction: column;
     height: var(--im-first);
-    overflow: hidden;
-    background: var(--navy-deep);
-    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+    margin: 0;
+    padding-bottom: 0.75rem;
+  }
+  .prism-scene {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .prism-bar,
+  .prism figcaption {
+    margin-inline: 1.5rem;
   }
   /* The demo keeps all of its content, right under the first screen. */
   .hero-demo {
@@ -4264,71 +4372,6 @@ picture {
   }
   .hero-tile-json {
     grid-column: auto;
-  }
-}
-.im-wall-inner {
-  position: absolute;
-  inset: -12% 0;
-  opacity: 0;
-  transition: opacity 0.8s ease;
-}
-.im-wall.is-ready .im-wall-inner {
-  opacity: 1;
-}
-.im-wall-stage {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 2300px;
-  height: 2300px;
-  translate: -50% -50%;
-}
-.im-wall-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 26px;
-  width: 100%;
-  height: 100%;
-  transform: rotateX(55deg) rotateZ(-45deg);
-  transform-origin: center;
-}
-.im-wall-col {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-}
-.cap-mini.im-tile {
-  flex: none;
-  align-items: flex-start;
-  height: 172px;
-  padding: 0.875rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
-  zoom: 1.2;
-}
-.cap-mini.im-tile:has(> .mini-image, > .mini-pdf, > .mini-shots, > .mini-palette) {
-  align-items: center;
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.reduce-motion) .im-wall-col {
-    animation: im-drift 14s ease-in-out infinite alternate;
-  }
-  :root:not(.reduce-motion) .im-wall-col:nth-child(even) {
-    animation-duration: 19s;
-    animation-direction: alternate-reverse;
-  }
-  .im-wall.is-paused .im-wall-col {
-    animation-play-state: paused;
-  }
-}
-@keyframes im-drift {
-  from {
-    transform: translate3d(0, -140px, 0);
-  }
-  to {
-    transform: translate3d(0, 140px, 0);
   }
 }
 

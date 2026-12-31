@@ -90,5 +90,5 @@ export function startHome(i18n: I18n<Key>): void {
   initUseCases();
   initCapabilities(i18n);
   initDates(i18n);
-  initImmersive();
+  initImmersive(i18n);
 }

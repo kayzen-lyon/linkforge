@@ -39,6 +39,24 @@ const formatBytes = (bytes: number): string => `${(bytes / 1024).toFixed(1)} kB`
 
 // ---- Landing page ----------------------------------------------------------------------
 
+/** The hero scene: a page goes through a crystal prism, which projects five API responses (src/prisme/). */
+function heroPrism(): string {
+  const outputs = [['text', '/content?format=markdown'], ['shot', '/screenshot'], ['pdf', '/pdf'], ['meta', '/meta'], ['qr', '/qr']] as const;
+  return `<figure class="prism">
+          <p class="sr-only" ${t('hero.prism.description')}></p>
+          <div class="prism-scene" aria-hidden="true"><canvas></canvas></div>
+          <div class="prism-bar">
+            <div class="prism-outputs">
+              ${outputs.map(([key, path]) => `<p class="prism-output"${key === 'shot' ? '' : ' hidden'}><strong ${t(`hero.prism.${key}`)}></strong> <span class="mono">GET ${path}</span></p>`).join('')}
+            </div>
+            <button type="button" class="icon-btn prism-btn" data-turn="-1" data-i18n-attr="aria-label:hero.prism.previous">${icon('chevron', 'size-5 rotate-90')}</button>
+            <button type="button" class="icon-btn prism-btn" data-turn="1" data-i18n-attr="aria-label:hero.prism.next">${icon('chevron', 'size-5 -rotate-90')}</button>
+            <button type="button" class="icon-btn prism-btn prism-pause" aria-pressed="false" data-i18n-attr="aria-label:hero.prism.pause">${icon('pause', 'size-5')}${icon('play', 'size-5')}</button>
+          </div>
+          <figcaption ${t('hero.prism.caption')}></figcaption>
+        </figure>`;
+}
+
 function heroDemo(): string {
   const { meta } = SAMPLES;
   const json = JSON.stringify({ title: meta.title, publisher: meta.publisher, author: meta.author, lang: meta.lang, date: meta.date }, null, 2);
@@ -287,7 +305,6 @@ function home(lang: Lang): string {
 
   return `<main id="main" class="page-main" tabindex="-1">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="im-wall" aria-hidden="true" inert></div>
         <div class="shell grid items-center gap-12 pt-10 pb-16 md:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24">
           <div class="min-w-0">
             <p class="eyebrow mb-5" ${t('hero.eyebrow')}></p>
@@ -302,6 +319,7 @@ function home(lang: Lang): string {
             </div>
             <p class="mt-4"><a class="text-link" href="${PAGES.docs}"><span class="link-grow" ${t('hero.cta.docs')}></span>${icon('arrowRight', 'size-4')}</a></p>
           </div>
+          ${heroPrism()}
           ${heroDemo()}
         </div>
       </section>

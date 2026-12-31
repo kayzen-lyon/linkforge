@@ -25,7 +25,7 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 720 
 for (const [name, path] of PAGES) {
   const page = await context.newPage();
   await page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
-  // The hero wall is mounted when the browser is idle, then fades in.
+  // The hero prism is mounted when the browser is idle.
   await page.waitForTimeout(2000);
   const png = (await page.screenshot({ type: 'png' })).toString('base64');
   const encoder = await context.newPage();
