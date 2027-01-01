@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "@omnillink/sdk": "^0.1.0",
-    "astro": "^5.0.0"
+    "astro": "^7.4.5"
   }
 }
