@@ -16,7 +16,10 @@
     "dev": "npm run dev --workspace @linkforge/api",
     "dev:web": "npm run dev --workspace @linkforge/web",
     "build": "npm run build --workspaces --if-present",
+    "build:sdk": "npm run build --workspace @omnillink/sdk",
+    "pretypecheck": "npm run build:sdk",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "pretest": "npm run build:sdk",
     "test": "npm run test --workspaces --if-present",
     "start": "npm run start --workspace @linkforge/api"
   },

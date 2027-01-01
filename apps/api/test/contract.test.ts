@@ -234,8 +234,8 @@ describe('unknown route', () => {
   it('answers 404 with its own code, not the 400 one', async () => {
     for (const request of [
       { method: 'GET', url: '/api/v1/nope?url=https://example.com' },
-      { method: 'GET', url: '/nowhere' },
       { method: 'POST', url: '/api/v1/meta' },
+      { method: 'POST', url: '/nowhere' },
     ] as const) {
       const res = await app.inject(request);
       expect(res.statusCode, request.url).toBe(404);
@@ -243,6 +243,16 @@ describe('unknown route', () => {
       expect(res.headers['x-request-id'], request.url).toBeTypeOf('string');
     }
     expect((await app.inject('/api/v1/nope?x=1')).json().message).toBe('Route GET /api/v1/nope not found');
+  });
+
+  it('answers a page address with the embedded website\'s own 404 page', async () => {
+    for (const [url, lang] of [['/nowhere', 'fr'], ['/en/nowhere', 'en']] as const) {
+      const res = await app.inject(url);
+      expect(res.statusCode, url).toBe(404);
+      expect(res.headers['content-type'], url).toContain('text/html');
+      expect(res.headers['cache-control'], url).toBe('no-store');
+      expect(res.body, url).toContain(`<html lang="${lang}"`);
+    }
   });
 
   it('is in the catalogue as a 404, and every code keeps one status', () => {
